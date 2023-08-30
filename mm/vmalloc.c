@@ -1660,7 +1660,8 @@ overflow:
 		purged = 0;
 		goto retry;
 	}
-
+printk("start %#lx  VEND = %#x\n", VMALLOC_START, VMALLOC_END);
+printk("start %#lx  VEND = %#lx\n", vstart, vend);
 	if (!(gfp_mask & __GFP_NOWARN) && printk_ratelimit())
 		pr_warn("vmap allocation for size %lu failed: use vmalloc=<size> to increase size\n",
 			size);

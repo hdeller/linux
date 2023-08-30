@@ -71,7 +71,7 @@ struct iomap_ops {
 
 /* Generic ioport ops.  To be replaced later by specific dino/elroy/wax code */
 
-#define ADDR2PORT(addr) ((unsigned long __force)(addr) & 0xffffff)
+#define ADDR2PORT(addr) ((unsigned long __force)(addr) & IO_SPACE_LIMIT)
 
 static unsigned int ioport_read8(const void __iomem *addr)
 {

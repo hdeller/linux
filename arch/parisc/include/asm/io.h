@@ -5,6 +5,26 @@
 #include <linux/types.h>
 #include <linux/pgtable.h>
 
+#include <asm/shmparam.h>
+
+/*
+ * When mapping I/O space into the procssors virtual address space,
+ * we want to avoid any cache aliasing issues. The cache of PA-RISC
+ * CPUs is virtually-indexed & physically-tagged (VIPT), so make sure
+ * that for any mapping the lower SHM_COLOUR_BITS bits of physical
+ * and virtual address matches.
+ * This means, our IO_SPCE_LIMIT is bound to SHM_COLOUR.
+ */
+/* IO Port space is: BB << SHM_COLOUR_BITS | 3fffff   where BB is HBA number. */
+#define IO_SPACE_LIMIT (0xff << SHM_COLOUR_BITS | (SHM_COLOUR-1))
+
+/* PA machines have an MM I/O space from 0xf0000000-0xffffffff in 32
+ * bit mode and from 0xfffffffff0000000-0xfffffffffffffff in 64 bit
+ * mode (essentially just sign extending.  This macro takes in a 32
+ * bit I/O address (still with the leading f) and outputs the correct
+ * value for either 32 or 64 bit mode */
+#define F_EXTEND(x) ((unsigned long)((x) | (0xffffffff00000000ULL)))
+
 #define virt_to_phys(a) ((unsigned long)__pa(a))
 #define phys_to_virt(a) __va(a)
 
@@ -125,6 +145,11 @@ static inline void gsc_writeq(unsigned long long val, unsigned long addr)
 /*
  * The standard PCI ioremap interfaces
  */
+void __iomem *ioremap(phys_addr_t phys_addr, unsigned long size);
+#define ioremap ioremap
+void iounmap(volatile void __iomem *io_addr);
+#define iounmap iounmap
+
 #define ioremap_prot ioremap_prot
 
 #define _PAGE_IOREMAP (_PAGE_PRESENT | _PAGE_RW | _PAGE_DIRTY | \
@@ -221,16 +246,6 @@ extern void outsl (unsigned long port, const void *src, unsigned long count);
 #define outsb outsb
 #define outsw outsw
 #define outsl outsl
-
-/* IO Port space is :      BBiiii   where BB is HBA number. */
-#define IO_SPACE_LIMIT 0x00ffffff
-
-/* PA machines have an MM I/O space from 0xf0000000-0xffffffff in 32
- * bit mode and from 0xfffffffff0000000-0xfffffffffffffff in 64 bit
- * mode (essentially just sign extending.  This macro takes in a 32
- * bit I/O address (still with the leading f) and outputs the correct
- * value for either 32 or 64 bit mode */
-#define F_EXTEND(x) ((unsigned long)((x) | (0xffffffff00000000ULL)))
 
 #ifdef CONFIG_64BIT
 #define ioread64 ioread64

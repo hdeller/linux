@@ -31,6 +31,7 @@
 
 
 struct resource ioport_resource = {
+		/* XXX */
 	.name	= "PCI IO",
 	.start	= 0,
 	.end	= IO_SPACE_LIMIT,

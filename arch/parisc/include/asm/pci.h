@@ -71,12 +71,12 @@ struct pci_hba_data {
 ** 0xbbxxxx, where bb is the bus number and xxxx is the I/O port
 ** space address.
 */
-#define HBA_PORT_SPACE_BITS	16
+#define HBA_PORT_SPACE_BITS	SHM_COLOUR_BITS
 
 #define HBA_PORT_BASE(h)	((h) << HBA_PORT_SPACE_BITS)
 #define HBA_PORT_SPACE_SIZE	(1UL << HBA_PORT_SPACE_BITS)
 
-#define PCI_PORT_HBA(a)		((a) >> HBA_PORT_SPACE_BITS)
+#define PCI_PORT_HBA(a)		(((a) >> HBA_PORT_SPACE_BITS) & 0xff)
 #define PCI_PORT_ADDR(a)	((a) & (HBA_PORT_SPACE_SIZE - 1))
 
 #ifdef CONFIG_64BIT
